@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10111a">
+<title>Barry – Assistente personale</title>
+<style>
+:root{color-scheme:dark;--bg:#10111a;--panel:#191b29;--panel2:#222538;--text:#f4f4fb;--muted:#a6a8bb;--accent:#a78bfa;--line:#303349}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:12px 15px;background:var(--panel2);color:var(--text)}
+.app{height:100dvh;display:flex;flex-direction:column;max-width:980px;margin:auto}
+header{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid var(--line);background:#141521}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#6d5bd0);display:grid;place-items:center;font-size:23px;font-weight:800;color:#fff}
+.brand{flex:1}.brand b{font-size:18px}.brand small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.iconbtn{padding:10px 12px}.status{font-size:11px;color:var(--muted);padding:8px 16px}
+#messages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.welcome{margin:auto;text-align:center;max-width:540px;padding:24px}.orb{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9ddff,#9474ec 45%,#3b2d70 80%);box-shadow:0 0 45px #8b5cf655}
+.welcome h1{margin:0 0 8px;font-size:28px}.welcome p{color:var(--muted);line-height:1.5}
+.msg{max-width:88%;padding:13px 15px;border-radius:18px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#4f3d87;border-bottom-right-radius:5px}
+.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msgtools{display:flex;gap:8px;margin-top:8px}.msgtools button{font-size:12px;padding:6px 9px;color:var(--muted)}
+.composer{padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line);background:#141521}
+.inputrow{display:flex;align-items:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:7px}
+textarea{flex:1;resize:none;max-height:140px;min-height:42px;background:transparent;color:var(--text);border:0;outline:0;padding:10px 8px;line-height:1.4}
+.send{background:var(--accent);color:#171323;font-weight:700;min-width:48px}
+.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:7px}
+.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+.sheet{width:min(100%,620px);max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px}
+.sheet h2{margin:0 0 14px}.sheet label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.sheet input,.sheet textarea{width:100%;background:#10111a;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text)}
+.sheet textarea{min-height:85px}.actions{display:flex;gap:8px;margin-top:16px}.actions button{flex:1}.primary{background:var(--accent);color:#171323;font-weight:700}
+.small{font-size:12px;color:var(--muted);line-height:1.45}.toggleline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+#typing{color:var(--muted);font-size:13px;padding:0 18px 8px;display:none}
+@media(min-width:700px){.composer{padding-left:24px;padding-right:24px}#messages{padding:24px}.msg{max-width:78%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">B</div><div class="brand"><b>Barry</b><small>Il tuo assistente personale</small></div>
+ <button class="iconbtn" id="newBtn" title="Nuova chat">＋</button>
+ <button class="iconbtn" id="settingsBtn" title="Impostazioni">⚙</button>
+</header>
+<div class="status" id="status">Pronto · configura la tua chiave API per iniziare</div>
+<main id="messages">
+ <div class="welcome" id="welcome"><div class="orb"></div><h1>Ciao, sono Barry.</h1><p>Il tuo assistente personale. Possiamo parlare, ragionare, cercare informazioni online e salvare le cose importanti.</p><button class="primary" id="startSettings">Configura Barry</button></div>
+</main>
+<div id="typing">Barry sta pensando…</div>
+<div class="composer">
+ <div class="inputrow"><button id="micBtn" title="Dettatura">🎙️</button><textarea id="prompt" rows="1" placeholder="Scrivi a Barry…"></textarea><button class="send" id="sendBtn">➤</button></div>
+ <div class="hint">Invio per inviare · 🎙️ per dettare (se supportato da Safari)</div>
+</div>
+</div>
+
+<div class="overlay" id="settings">
+ <div class="sheet">
+  <h2>Impostazioni di Barry</h2>
+  <p class="small">La chiave API viene salvata solo in questo browser sul tuo iPad. Non condividerla. Le richieste vengono inviate a Google Gemini.</p>
+  <label for="apiKey">Chiave API Gemini</label><input id="apiKey" type="password" placeholder="Incolla qui la tua API key">
+  <label for="model">Modello</label><input id="model" value="gemini-2.5-flash">
+  <div class="toggleline"><div><b>Ricerca sul web</b><div class="small">Consente a Gemini di usare Google Search quando disponibile.</div></div><input id="webSearch" type="checkbox" checked style="width:24px;height:24px"></div>
+  <div class="toggleline"><div><b>Risposte vocali</b><div class="small">Legge ad alta voce le risposte.</div></div><input id="voiceOut" type="checkbox" checked style="width:24px;height:24px"></div>
+  <label for="memory">Memoria personale</label><textarea id="memory" placeholder="Es. Mi piace che Barry risponda in modo diretto e pratico."></textarea>
+  <p class="small">Per ottenere una chiave: apri <b>aistudio.google.com</b>, accedi con Google e crea una API key. Il piano gratuito ha limiti e disponibilità variabili. La ricerca web può avere condizioni e limiti separati.</p>
+  <div class="actions"><button id="closeSettings">Chiudi</button><button class="primary" id="saveSettings">Salva</button></div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let history=JSON.parse(localStorage.getItem('barry_history')||'[]');
+let settings=JSON.parse(localStorage.getItem('barry_settings')||'{}');
+function applySettings(){
+ $('apiKey').value=settings.key||'';$('model').value=settings.model||'gemini-2.5-flash';
+ $('webSearch').checked=settings.webSearch!==false;$('voiceOut').checked=settings.voiceOut!==false;
+ $('memory').value=settings.memory||'';
+ $('status').textContent=settings.key?'Pronto · '+(settings.model||'Gemini'):'Pronto · configura la tua chiave API per iniziare';
+}
+function save(){settings={key:$('apiKey').value.trim(),model:$('model').value.trim()||'gemini-2.5-flash',webSearch:$('webSearch').checked,voiceOut:$('voiceOut').checked,memory:$('memory').value.trim()};localStorage.setItem('barry_settings',JSON.stringify(settings));applySettings();$('settings').style.display='none'}
+function showSettings(){$('settings').style.display='flex'}
+$('settingsBtn').onclick=showSettings;$('startSettings').onclick=showSettings;$('closeSettings').onclick=()=>$('settings').style.display='none';$('saveSettings').onclick=save;
+function render(){
+ const area=$('messages');area.innerHTML='';
+ if(!history.length){area.innerHTML='<div class="welcome"><div class="orb"></div><h1>Ciao, sono Barry.</h1><p>Il tuo assistente personale. Possiamo parlare, ragionare, cercare informazioni online e salvare le cose importanti.</p><button class="primary" id="startSettings2">Configura Barry</button></div>'; $('startSettings2').onclick=showSettings;return}
+ history.forEach((m,i)=>{const d=document.createElement('div');d.className='msg '+m.role;d.textContent=m.text;
+ if(m.role==='assistant'){const tools=document.createElement('div');tools.className='msgtools';const speak=document.createElement('button');speak.textContent='🔊 Ascolta';speak.onclick=()=>speakText(m.text);tools.append(speak);d.append(tools)}
+ area.append(d)});area.scrollTop=area.scrollHeight;
+}
+function speakText(t){if(!('speechSynthesis'in window)){alert('La sintesi vocale non è disponibile in questo browser.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';let vs=speechSynthesis.getVoices();let v=vs.find(x=>x.lang.toLowerCase().startsWith('it')&&/female|femmin|alice|elsa|google/i.test(x.name))||vs.find(x=>x.lang.toLowerCase().startsWith('it'));if(v)u.voice=v;u.rate=1; speechSynthesis.speak(u)}
+function persist(){localStorage.setItem('barry_history',JSON.stringify(history))}
+async function send(){
+ const text=$('prompt').value.trim();if(!text)return;
+ if(!settings.key){showSettings();alert('Prima inserisci la tua chiave API Gemini nelle impostazioni.');return}
+ $('prompt').value='';history.push({role:'user',text});persist();render();$('typing').style.display='block';$('sendBtn').disabled=true;
+ try{
+  const contents=history.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.text}]}));
+  const sys='Sei Barry, assistente personale dell’utente. Rispondi in italiano, in modo naturale, utile, chiaro e diretto. Non inventare fatti o fonti. Se la ricerca web è disponibile, usala per domande su informazioni aggiornate e cita le fonti con link. Memoria dell’utente: '+(settings.memory||'Nessuna memoria personale fornita.');
+  const body={system_instruction:{parts:[{text:sys}]},contents,generationConfig:{temperature:0.7}};
+  if(settings.webSearch)body.tools=[{google_search:{}}];
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(settings.model)+':generateContent?key='+encodeURIComponent(settings.key);
+  let response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let data=await response.json();
+  if(!response.ok)throw new Error(data.error?.message||('Errore HTTP '+response.status));
+  const answer=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('\n').trim()||'Non ho ricevuto una risposta testuale.';
+  history.push({role:'assistant',text:answer});persist();render();if(settings.voiceOut)speakText(answer);
+ }catch(e){history.pop();history.push({role:'assistant',text:'Non sono riuscito a completare la richiesta: '+e.message+'\n\nControlla la chiave API, il modello selezionato e la connessione. Se hai attivato la ricerca web, prova anche a disattivarla nelle impostazioni.'});persist();render()}
+ finally{$('typing').style.display='none';$('sendBtn').disabled=false}
+}
+$('sendBtn').onclick=send;
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('newBtn').onclick=()=>{history=[];persist();render()};
+$('micBtn').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('La dettatura diretta non è supportata da questa versione di Safari. Puoi usare il microfono della tastiera iPad per dettare nel campo di testo.');$('prompt').focus();return}
+ const rec=new SR();rec.lang='it-IT';rec.interimResults=false;rec.onresult=e=>{$('prompt').value+=e.results[0][0].transcript};rec.onerror=()=>alert('Microfono non disponibile. Verifica i permessi di Safari.');rec.start();
+};
+applySettings();render();
+</script>
+</body></html>
