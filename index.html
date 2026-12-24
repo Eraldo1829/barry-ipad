@@ -36,7 +36,7 @@ header{height:68px;display:flex;align-items:center;justify-content:space-between
 const $=id=>document.getElementById(id);
 const defaults={apiKey:'',model:'gemini-3.5-flash-lite',memory:'',voice:'on'};
 let cfg={...defaults},turns=[],busy=false,recognition=null;
-function load(){try{const x=JSON.parse(localStorage.getItem('barry_v2_settings')||'{}');cfg={...defaults,...x};if(!cfg.model||cfg.model==='gemini-2.5-flash')cfg.model='gemini-3.5-flash-lite'}catch(e){cfg={...defaults}}}
+function load(){try{const x=JSON.parse(localStorage.getItem('barry_v2_settings')||'{}');cfg={...defaults,...x,model:'gemini-3.5-flash-lite'};localStorage.setItem('barry_v2_settings',JSON.stringify(cfg))}catch(e){cfg={...defaults,model:'gemini-3.5-flash-lite'}}}
 function save(){try{localStorage.setItem('barry_v2_settings',JSON.stringify(cfg));$('settingsStatus').textContent='Impostazioni salvate su questo dispositivo.'}catch(e){$('settingsStatus').textContent='Safari non permette il salvataggio: le impostazioni resteranno temporanee.'}}
 function openSettings(){ $('apiKey').value=cfg.apiKey;$('model').value=cfg.model;$('memory').value=cfg.memory;$('voice').value=cfg.voice;$('settingsStatus').textContent='';$('settings').classList.add('open');}
 function closeSettings(){$('settings').classList.remove('open')}
