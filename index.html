@@ -26,7 +26,7 @@ header{height:68px;display:flex;align-items:center;justify-content:space-between
 <div class="composer"><div class="entry"><button id="mic" class="mic" aria-label="Parla">🎙️</button><textarea id="prompt" rows="1" placeholder="Scrivi a Barry…"></textarea><button id="send" class="send" aria-label="Invia">➤</button></div><div class="hint" id="hint">Invio per mandare · 🎙️ per parlare</div></div></div>
 <div class="overlay" id="settings"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><h2 id="settingsTitle">Impostazioni di Barry</h2><p>Per rispondere Barry usa Gemini. Inserisci la tua API key: viene conservata solo nel browser di questo dispositivo. Non condividerla.</p>
 <label for="apiKey">Gemini API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Incolla qui la tua chiave API">
-<label for="model">Modello</label><select id="model"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.0-flash">Gemini 2.0 Flash</option></select>
+<label for="model">Modello</label><select id="model"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (consigliato)</option><option value="gemini-2.0-flash">Gemini 2.0 Flash</option></select>
 <label for="memory">Memoria di Barry (preferenze e informazioni da ricordare)</label><textarea id="memory" placeholder="Scrivi qui le cose che vuoi che Barry tenga presenti…"></textarea>
 <label for="voice">Risposta vocale</label><select id="voice"><option value="on">Attiva</option><option value="off">Disattiva</option></select>
 <div class="status" id="settingsStatus"></div><div class="actions"><button class="secondary" id="closeSettings">Chiudi</button><button class="primary" id="saveSettings">Salva impostazioni</button></div></section></div>
@@ -34,9 +34,9 @@ header{height:68px;display:flex;align-items:center;justify-content:space-between
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const defaults={apiKey:'',model:'gemini-2.5-flash',memory:'',voice:'on'};
+const defaults={apiKey:'',model:'gemini-3.5-flash-lite',memory:'',voice:'on'};
 let cfg={...defaults},turns=[],busy=false,recognition=null;
-function load(){try{const x=JSON.parse(localStorage.getItem('barry_v2_settings')||'{}');cfg={...defaults,...x}}catch(e){cfg={...defaults}}}
+function load(){try{const x=JSON.parse(localStorage.getItem('barry_v2_settings')||'{}');cfg={...defaults,...x};if(!cfg.model||cfg.model==='gemini-2.5-flash')cfg.model='gemini-3.5-flash-lite'}catch(e){cfg={...defaults}}}
 function save(){try{localStorage.setItem('barry_v2_settings',JSON.stringify(cfg));$('settingsStatus').textContent='Impostazioni salvate su questo dispositivo.'}catch(e){$('settingsStatus').textContent='Safari non permette il salvataggio: le impostazioni resteranno temporanee.'}}
 function openSettings(){ $('apiKey').value=cfg.apiKey;$('model').value=cfg.model;$('memory').value=cfg.memory;$('voice').value=cfg.voice;$('settingsStatus').textContent='';$('settings').classList.add('open');}
 function closeSettings(){$('settings').classList.remove('open')}
