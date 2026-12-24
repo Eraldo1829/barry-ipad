@@ -1,4 +1,4 @@
-const CACHE_NAME = "barry-cache-v3";
+const CACHE_NAME = "barry-cache-v4";
 const APP_FILES = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", event => {
